@@ -7,9 +7,9 @@ using InternManager.Features.Author.RefreshToken;
 
 namespace InternManager.Features.Authen.Login
 {
-    public class LoginHandler : IRequestHandler<LoginCommand, BaseResponse<LoginResponse>>
+    public class LoginHandler : IRequestHandler<LoginCommand, BaseResponse>
     {
-        //kiểm tra id pass, trả về at
+        //kiểm tra id pass, trả về token
         private readonly InternManagerContext _dbContext;
         private readonly IMediator _mediator;
 
@@ -19,12 +19,12 @@ namespace InternManager.Features.Authen.Login
             _mediator = mediator;
         }
 
-        public async Task<BaseResponse<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
+        public async Task<BaseResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
-            var account = await _dbContext.Accounts.AsNoTracking().FirstOrDefaultAsync(o=>o.Id == request.studentID,cancellationToken);
+            var account = await _dbContext.Accounts.AsNoTracking().FirstOrDefaultAsync(o=>o.Id == request.StudentID, cancellationToken);
 
             if (account == null || !BCrypt.Net.BCrypt.Verify(request.Pass, account.Password))
-                return new BaseResponse<LoginResponse> { Message = "ID hoặc mật khẩu không đúng" };
+                return new BaseResponse { Message = "ID hoặc mật khẩu không đúng"};
             var AT = await _mediator.Send(new AccessTokenCommand
             {
                 IdAccount = account.Id,
@@ -36,14 +36,9 @@ namespace InternManager.Features.Authen.Login
                 IdAccount = account.Id,
                 Role = account.Role,
             });
-
-            return new BaseResponse<LoginResponse>
+            return new BaseResponse
             {
-                Success = true,
-                Data = new LoginResponse
-                {
-                    AT = RT.RT
-                }
+                Success = true
             }; 
         }
     }

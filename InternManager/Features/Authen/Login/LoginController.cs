@@ -21,7 +21,7 @@ namespace InternManager.Features.Authen.Login
         [Tags("Authen")]
         public async Task<IActionResult> Login([FromBody] LoginCommand request, CancellationToken cancellationToken)
         {
-            var x = await _mediator.Send(request);
+            var x = await _mediator.Send(request, cancellationToken);
             return Ok(x);
         }
     }

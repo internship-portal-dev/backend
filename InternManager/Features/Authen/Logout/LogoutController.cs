@@ -19,7 +19,7 @@ namespace InternManager.Features.Authen.Logout
         [Tags("Authen")]
         public async Task<IActionResult> Logout(LogoutCommand request, CancellationToken cancellationToken)
         {
-            var x = await _mediator.Send(request);
+            var x = await _mediator.Send(request, cancellationToken);
             return Ok(x);
         }
     }

@@ -13,11 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 var myCors = "_myAllowSpecificOrigins";
 var jwtSetting = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-});
+builder.Services.AddOptions<JwtSettings>().Bind(builder.Configuration.GetSection("JwtSettings")).ValidateDataAnnotations().ValidateOnStart();
+
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

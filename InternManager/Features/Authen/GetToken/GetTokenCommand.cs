@@ -3,7 +3,7 @@ using MediatR;
 
 namespace InternManager.Features.Authen.GetToken
 {
-    public class GetTokenCommand : IRequest<BaseResponse>
+    public class GetTokenCommand : IRequest<BaseResponse<GetTokenResponse>>
     {
     }
 }

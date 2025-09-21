@@ -8,9 +8,9 @@ using System.Text;
 
 namespace InternManager.Features.Author.AccessToken
 {
-    public class AcessTokenHandler : IRequestHandler<AccessTokenCommand, Unit>
+    public class AcessTokenHandler : IRequestHandler<AccessTokenCommand, AccessTokenResponse>
     {
-        //tạo at mới, lưu cookie
+        //tạo at jwt mới
         private readonly JwtSettings _jwtSetting;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -20,7 +20,7 @@ namespace InternManager.Features.Author.AccessToken
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public Task<Unit> Handle(AccessTokenCommand request, CancellationToken cancellationToken)
+        public async Task<AccessTokenResponse> Handle(AccessTokenCommand request, CancellationToken cancellationToken)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
 
@@ -44,19 +44,7 @@ namespace InternManager.Features.Author.AccessToken
 
             var token = tokenHandler.CreateToken(tokenDesc);
             var jwtToken = tokenHandler.WriteToken(token);
-
-            var cookieOptions = new CookieOptions
-            {
-                Expires = DateTime.UtcNow.AddHours(12),
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Lax,
-                Path = "/"
-            };
-
-            _httpContextAccessor.HttpContext.Response.Cookies.Append("accessToken", jwtToken, cookieOptions);
-
-            return Unit.Task;
+            return new AccessTokenResponse { AccessToken = jwtToken };
         }
     }
 }

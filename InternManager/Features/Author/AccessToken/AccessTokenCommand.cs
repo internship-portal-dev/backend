@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace InternManager.Features.Author.AccessToken
 {
-    public class AccessTokenCommand : IRequest<Unit>
+    public class AccessTokenCommand : IRequest<AccessTokenResponse>
     {
         [Required(ErrorMessage = "IdAccount đang trống")]
         public string IdAccount { get; set; } =string.Empty;

@@ -4,17 +4,19 @@ using InternManager.Common.SharedLogic;
 
 namespace InternManager.Features.Author.RefreshToken
 {
-    public class RefreshTokenHandler : IRequestHandler<RefreshTokenCommand, RefreshTokenResponse>
+    public class RefreshTokenHandler : IRequestHandler<RefreshTokenCommand, Unit>
     {
-        //tạo rt mới, lưu db đã hash
+        //tạo rt guid mới,lưu cookie, lưu db đã hash
         private readonly InternManagerContext _dbContext;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public RefreshTokenHandler(InternManagerContext db)
+        public RefreshTokenHandler(InternManagerContext db, IHttpContextAccessor httpContextAccessor)
         {
             _dbContext = db;
+            _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<RefreshTokenResponse> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
         {
             var RT = Guid.NewGuid().ToString().ToLower();
             var hashRT = Hash.GetHash(RT);
@@ -28,7 +30,17 @@ namespace InternManager.Features.Author.RefreshToken
 
             await _dbContext.SaveChangesAsync();
 
-            return new RefreshTokenResponse { RT = RT };
+            var cookieOptions = new CookieOptions
+            {
+                Expires = DateTime.UtcNow.AddDays(7),
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
+            };
+            _httpContextAccessor.HttpContext.Response.Cookies.Append("mjdwuw", RT, cookieOptions);
+
+            return Unit.Value;
         }
     }
 }

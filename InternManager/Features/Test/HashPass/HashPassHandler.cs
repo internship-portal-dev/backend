@@ -18,7 +18,6 @@ namespace InternManager.Features.Test.HashPass
         public async Task<BaseResponse> Handle(HashPassCommand request, CancellationToken cancellationToken)
         {
             var account = await _dbContext.Accounts.ToListAsync(cancellationToken);
-
             foreach (var i in account)
             {
                 if (!i.Password.StartsWith("$2a$"))

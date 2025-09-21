@@ -21,7 +21,7 @@ namespace InternManager.Features.Authen.GetToken
         [Tags("Authen")]
         public async Task<IActionResult> GetToken(GetTokenCommand request,CancellationToken cancellationToken)
         {
-            var x = await _mediator.Send(request);
+            var x = await _mediator.Send(request, cancellationToken);
             return Ok(x);
         }
     }
