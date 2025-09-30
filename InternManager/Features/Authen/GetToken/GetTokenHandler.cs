@@ -30,8 +30,6 @@ namespace InternManager.Features.Authen.GetToken
             var rtDb = await _dbContext.RefreshTokens.AsNoTracking().FirstOrDefaultAsync(o=>o.RefreshToken1 == hashRT);
             if (rtDb == null) return new BaseResponse<GetTokenResponse> { Message = "Có lỗi xảy ra" };
 
-            
-
             var AT = await _mediator.Send(new AccessTokenCommand
             {
                 IdAccount = rtDb.AccountId,
@@ -45,7 +43,13 @@ namespace InternManager.Features.Authen.GetToken
             });
             _dbContext.RefreshTokens.Remove(rtDb);
             await _dbContext.SaveChangesAsync(cancellationToken);
-
+            var wrapped = new BaseResponse<GetTokenResponse>
+            {
+                Success = true,
+                Message = "test",
+                Data = new GetTokenResponse { AT = "test123" }
+            };
+            Console.WriteLine($"Wrapped: {System.Text.Json.JsonSerializer.Serialize(wrapped)}");
             return new BaseResponse<GetTokenResponse>
             {
                 Success = true,
@@ -54,6 +58,7 @@ namespace InternManager.Features.Authen.GetToken
                     AT = AT.AccessToken
                 }
             };
+
         }
     }
 }

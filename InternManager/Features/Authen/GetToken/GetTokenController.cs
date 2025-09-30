@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using InternManager.Common.SharedLogic;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -21,7 +22,8 @@ namespace InternManager.Features.Authen.GetToken
         [Tags("Authen")]
         public async Task<IActionResult> GetToken(GetTokenCommand request,CancellationToken cancellationToken)
         {
-            var x = await _mediator.Send(request, cancellationToken);
+            var x = await _mediator.Send(request, cancellationToken);            
+
             return Ok(x);
         }
     }

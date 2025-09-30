@@ -5,13 +5,19 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Security.Claims;
 using System.Text;
-using System.Text.Json;
 using InternManager.Common.Configuration;
 using InternManager.Models;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 var myCors = "_myAllowSpecificOrigins";
 var jwtSetting = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(
+    builder.Configuration.GetConnectionString("DefaultConnections")
+);
+dataSourceBuilder.MapEnum<InternStatusEnum>("intern_status_enum");
+dataSourceBuilder.MapEnum<RoleEnum>("role_enum");
+var dataSource = dataSourceBuilder.Build();
 
 builder.Services.AddOptions<JwtSettings>().Bind(builder.Configuration.GetSection("JwtSettings")).ValidateDataAnnotations().ValidateOnStart();
 
@@ -48,7 +54,14 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 builder.Services.AddDbContext<InternManagerContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnections")));
+{
+    options.UseNpgsql(dataSource, o =>
+    {
+        o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+        o.MapEnum<InternStatusEnum>("intern_status_enum");
+        o.MapEnum<RoleEnum>("role_enum");
+    });
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(myCors,
@@ -61,7 +74,6 @@ builder.Services.AddCors(options =>
                               .AllowCredentials();
                           });
 });
-builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddMediatR(typeof(Program).Assembly);
 builder.Services.AddAuthentication()
         .AddJwtBearer(jwtOptions =>
@@ -76,17 +88,6 @@ builder.Services.AddAuthentication()
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSetting.Key)),
                 ValidAudience = jwtSetting.Audience,
                 ValidIssuer = jwtSetting.Issuer,
-            };
-
-            jwtOptions.MapInboundClaims = true;
-
-            jwtOptions.Events = new JwtBearerEvents
-            {
-                OnMessageReceived = context =>
-                {
-                    context.Token = context.Request.Cookies["accessToken"];
-                    return Task.CompletedTask;
-                }
             };
         });
 builder.Services.AddAuthorization(o =>

@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using InternManager.Models;
+using MediatR;
 using System.ComponentModel.DataAnnotations;
 
 namespace InternManager.Features.Author.AccessToken
@@ -9,6 +10,6 @@ namespace InternManager.Features.Author.AccessToken
         public string IdAccount { get; set; } =string.Empty;
 
         [Required(ErrorMessage = "Role đang trống")]
-        public string Role { get; set; } = string.Empty;
+        public RoleEnum Role { get; set; }
     }
 }

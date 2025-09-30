@@ -9,7 +9,9 @@ public partial class RefreshToken
 
     public string RefreshToken1 { get; set; } = null!;
 
-    public string Role { get; set; } = null!;
+    public DateTime? Exp { get; set; }
+
+    public RoleEnum Role { get; set; }
 
     public string AccountId { get; set; } = null!;
 
