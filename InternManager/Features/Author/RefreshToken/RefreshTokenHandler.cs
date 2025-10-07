@@ -32,7 +32,7 @@ namespace InternManager.Features.Author.RefreshToken
 
             var cookieOptions = new CookieOptions
             {
-                Expires = DateTime.UtcNow.AddDays(7),
+                Expires = DateTime.UtcNow.AddDays(1),
                 HttpOnly = true,
                 Secure = true,
                 SameSite = SameSiteMode.Lax,

@@ -16,8 +16,8 @@ namespace InternManager.Features.Test.HashPass
             _mediator = mediator;
         }
 
-        [HttpPost("HashPass")]
-        [Authorize]
+        [HttpPost]
+        [Authorize(Roles = "admin")]
         public async Task<IActionResult> HashPass(HashPassCommand request, CancellationToken cancellation)
         {
             var x = await _mediator.Send(request, cancellation);

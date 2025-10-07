@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Student\" />
+    <Folder Include="Features\Student\GetStudents\" />
   </ItemGroup>
 
 </Project>

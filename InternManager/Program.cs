@@ -12,9 +12,8 @@ using Npgsql;
 var builder = WebApplication.CreateBuilder(args);
 var myCors = "_myAllowSpecificOrigins";
 var jwtSetting = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
-var dataSourceBuilder = new NpgsqlDataSourceBuilder(
-    builder.Configuration.GetConnectionString("DefaultConnections")
-);
+
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(builder.Configuration.GetConnectionString("DefaultConnections"));
 dataSourceBuilder.MapEnum<InternStatusEnum>("intern_status_enum");
 dataSourceBuilder.MapEnum<RoleEnum>("role_enum");
 var dataSource = dataSourceBuilder.Build();
