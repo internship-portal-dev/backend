@@ -1,4 +1,4 @@
-﻿using InternManager.Common.SharedLogic;
+﻿using InternManager.Common.Utils;
 using MediatR;
 using InternManager.Models;
 using BCrypt.Net;

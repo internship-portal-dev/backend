@@ -13,11 +13,9 @@ public partial class Intern
 
     public int Year { get; set; }
 
-    public DateOnly Batch { get; set; }
+    public string Batch { get; set; } = null!;
 
-    public InternStatusEnum Status { get; set; }
-
-    public string Project { get; set; } = null!;
+    public string AdvisorId { get; set; } = null!;
 
     public int FacultyId { get; set; }
 
@@ -30,4 +28,6 @@ public partial class Intern
     public virtual Department Department { get; set; } = null!;
 
     public virtual Faculty Faculty { get; set; } = null!;
+
+    public virtual Project? Project { get; set; }
 }

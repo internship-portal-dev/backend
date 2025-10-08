@@ -1,4 +1,4 @@
-﻿namespace InternManager.Common.SharedLogic
+﻿namespace InternManager.Common.Utils
 {
     public record BaseResponse
     {

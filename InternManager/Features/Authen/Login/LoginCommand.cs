@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using InternManager.Common.SharedLogic;
+using InternManager.Common.Utils;
 using System.ComponentModel.DataAnnotations;
 
 namespace InternManager.Features.Authen.Login

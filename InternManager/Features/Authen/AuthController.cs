@@ -1,4 +1,4 @@
-﻿using InternManager.Common.SharedLogic;
+﻿using InternManager.Common.Utils;
 using InternManager.Features.Authen.GetToken;
 using InternManager.Features.Authen.Login;
 using InternManager.Features.Authen.Logout;

@@ -11,7 +11,5 @@ public partial class Timesheet
 
     public DateOnly WorkDay { get; set; }
 
-    public string AccountId { get; set; } = null!;
-
-    public virtual Account Account { get; set; } = null!;
+    public string InternId { get; set; } = null!;
 }

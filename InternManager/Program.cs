@@ -91,7 +91,7 @@ builder.Services.AddAuthentication()
         });
 builder.Services.AddAuthorization(o =>
 {
-    o.AddPolicy("sinhvien", p => p.RequireClaim(ClaimTypes.Role, "sinhvien"));
+    o.AddPolicy("sinhvien", p => p.RequireClaim(ClaimTypes.Role, new[] { "donvi", "sinhvien", "khoa" }));
     o.AddPolicy("donvi", p => p.RequireClaim(ClaimTypes.Role, "donvi"));
     o.AddPolicy("khoa", p => p.RequireClaim(ClaimTypes.Role, "khoa"));
 });

@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using System.Security.Cryptography;
 
-namespace InternManager.Common.SharedLogic
+namespace InternManager.Common.Utils
 {
     public class Hash
     {

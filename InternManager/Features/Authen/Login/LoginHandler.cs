@@ -1,4 +1,4 @@
-﻿using InternManager.Common.SharedLogic;
+﻿using InternManager.Common.Utils;
 using MediatR;
 using InternManager.Models;
 using Microsoft.EntityFrameworkCore;
@@ -21,10 +21,10 @@ namespace InternManager.Features.Authen.Login
 
         public async Task<BaseResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
-            var account = await _dbContext.Accounts.AsNoTracking().FirstOrDefaultAsync(o=>o.Id == request.StudentID, cancellationToken);
+            var account = await _dbContext.Accounts.AsNoTracking().FirstOrDefaultAsync(o => o.Id == request.StudentID, cancellationToken);
 
             if (account == null || !BCrypt.Net.BCrypt.Verify(request.Pass, account.Password))
-                return new BaseResponse { Message = "ID hoặc mật khẩu không đúng"};
+                return new BaseResponse { Message = "ID hoặc mật khẩu không đúng" };
             var AT = await _mediator.Send(new AccessTokenCommand
             {
                 IdAccount = account.Id,
@@ -39,7 +39,7 @@ namespace InternManager.Features.Authen.Login
             return new BaseResponse
             {
                 Success = true
-            }; 
+            };
         }
     }
 }

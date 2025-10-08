@@ -1,4 +1,4 @@
-﻿using InternManager.Common.SharedLogic;
+﻿using InternManager.Common.Utils;
 using MediatR;
 
 namespace InternManager.Features.Authen.GetToken
