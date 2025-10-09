@@ -7,9 +7,11 @@ public partial class Timesheet
 {
     public int Id { get; set; }
 
+    public string IdIntern { get; set; } = null!;
+
     public int Hours { get; set; }
 
     public DateOnly WorkDay { get; set; }
 
-    public string InternId { get; set; } = null!;
+    public virtual Intern IdInternNavigation { get; set; } = null!;
 }

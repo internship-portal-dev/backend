@@ -5,11 +5,13 @@ namespace InternManager.Models;
 
 public partial class RefreshToken
 {
-    public string IdUser { get; set; } = null!;
+    public int Id { get; set; }
+
+    public string IdAccount { get; set; } = null!;
 
     public string Value { get; set; } = null!;
 
     public DateTime? Exp { get; set; }
 
-    public virtual Account IdUserNavigation { get; set; } = null!;
+    public virtual Account IdAccountNavigation { get; set; } = null!;
 }

@@ -9,7 +9,5 @@ public partial class Project
 
     public string Name { get; set; } = null!;
 
-    public string InternId { get; set; } = null!;
-
-    public virtual Intern Intern { get; set; } = null!;
+    public virtual ICollection<Intern> Interns { get; set; } = new List<Intern>();
 }

@@ -7,11 +7,11 @@ public partial class Department
 {
     public int Id { get; set; }
 
-    public int FacultyId { get; set; }
-
     public string Department1 { get; set; } = null!;
 
-    public virtual Faculty Faculty { get; set; } = null!;
+    public int? IdFaculty { get; set; }
+
+    public virtual Faculty? IdFacultyNavigation { get; set; }
 
     public virtual ICollection<Intern> Interns { get; set; } = new List<Intern>();
 

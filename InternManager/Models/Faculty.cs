@@ -9,7 +9,7 @@ public partial class Faculty
 
     public string Faculty1 { get; set; } = null!;
 
-    public virtual Department? Department { get; set; }
+    public virtual ICollection<Department> Departments { get; set; } = new List<Department>();
 
     public virtual ICollection<Intern> Interns { get; set; } = new List<Intern>();
 

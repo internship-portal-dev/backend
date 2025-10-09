@@ -13,5 +13,5 @@ public partial class Report
 
     public DateOnly WorkDay { get; set; }
 
-    public virtual ICollection<InternReport> InternReports { get; set; } = new List<InternReport>();
+    public virtual ICollection<Intern> IdInterns { get; set; } = new List<Intern>();
 }

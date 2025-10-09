@@ -14,20 +14,26 @@ public partial class Intern
     public int Year { get; set; }
 
     public string Batch { get; set; } = null!;
+    public InternStatusEnum Status { get; set; }
+    public string IdLecturer { get; set; } = null!;
 
-    public string AdvisorId { get; set; } = null!;
+    public int IdFaculty { get; set; }
 
-    public int FacultyId { get; set; }
+    public int IdDepartment { get; set; }
 
-    public int DepartmentId { get; set; }
+    public int? IdProject { get; set; }
 
-    public string AccountId { get; set; } = null!;
+    public virtual Department IdDepartmentNavigation { get; set; } = null!;
 
-    public virtual Account Account { get; set; } = null!;
+    public virtual Faculty IdFacultyNavigation { get; set; } = null!;
 
-    public virtual Department Department { get; set; } = null!;
+    public virtual Lecturer IdLecturerNavigation { get; set; } = null!;
 
-    public virtual Faculty Faculty { get; set; } = null!;
+    public virtual Account IdNavigation { get; set; } = null!;
 
-    public virtual Project? Project { get; set; }
+    public virtual Project? IdProjectNavigation { get; set; }
+
+    public virtual ICollection<Timesheet> Timesheets { get; set; } = new List<Timesheet>();
+
+    public virtual ICollection<Report> IdReports { get; set; } = new List<Report>();
 }

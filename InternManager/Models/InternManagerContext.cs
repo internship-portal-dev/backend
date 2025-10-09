@@ -23,8 +23,6 @@ public partial class InternManagerContext : DbContext
 
     public virtual DbSet<Intern> Interns { get; set; }
 
-    public virtual DbSet<InternReport> InternReports { get; set; }
-
     public virtual DbSet<Lecturer> Lecturers { get; set; }
 
     public virtual DbSet<Project> Projects { get; set; }
@@ -52,7 +50,7 @@ public partial class InternManagerContext : DbContext
             entity.ToTable("account");
 
             entity.Property(e => e.Id)
-                .HasMaxLength(9)
+                .HasMaxLength(11)
                 .HasColumnName("id");
             entity.Property(e => e.Password).HasColumnName("password");
         });
@@ -63,18 +61,17 @@ public partial class InternManagerContext : DbContext
 
             entity.ToTable("department");
 
-            entity.HasIndex(e => e.FacultyId, "department_faculty_id_key").IsUnique();
+            entity.HasIndex(e => e.Department1, "department_department_key").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Department1)
                 .HasMaxLength(50)
                 .HasColumnName("department");
-            entity.Property(e => e.FacultyId).HasColumnName("faculty_id");
+            entity.Property(e => e.IdFaculty).HasColumnName("id_faculty");
 
-            entity.HasOne(d => d.Faculty).WithOne(p => p.Department)
-                .HasForeignKey<Department>(d => d.FacultyId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("department_faculty_id_fkey");
+            entity.HasOne(d => d.IdFacultyNavigation).WithMany(p => p.Departments)
+                .HasForeignKey(d => d.IdFaculty)
+                .HasConstraintName("department_id_faculty_fkey");
         });
 
         modelBuilder.Entity<Faculty>(entity =>
@@ -97,64 +94,67 @@ public partial class InternManagerContext : DbContext
 
             entity.ToTable("intern");
 
-            entity.HasIndex(e => e.AccountId, "intern_account_id_key").IsUnique();
-
-            entity.HasIndex(e => new { e.AdvisorId, e.Id }, "intern_advisor_id_id_key").IsUnique();
-
             entity.Property(e => e.Id)
-                .HasMaxLength(9)
+                .HasMaxLength(11)
                 .HasColumnName("id");
-            entity.Property(e => e.AccountId)
-                .HasMaxLength(9)
-                .HasColumnName("account_id");
-            entity.Property(e => e.AdvisorId)
-                .HasMaxLength(9)
-                .HasColumnName("advisor_id");
             entity.Property(e => e.Avatar)
                 .HasMaxLength(1024)
                 .HasColumnName("avatar");
             entity.Property(e => e.Batch)
                 .HasMaxLength(50)
                 .HasColumnName("batch");
-            entity.Property(e => e.DepartmentId).HasColumnName("department_id");
-            entity.Property(e => e.FacultyId).HasColumnName("faculty_id");
             entity.Property(e => e.FullName)
                 .HasMaxLength(100)
                 .HasColumnName("full_name");
+            entity.Property(e => e.IdDepartment).HasColumnName("id_department");
+            entity.Property(e => e.IdFaculty).HasColumnName("id_faculty");
+            entity.Property(e => e.IdLecturer)
+                .HasMaxLength(11)
+                .HasColumnName("id_lecturer");
+            entity.Property(e => e.IdProject).HasColumnName("id_project");
             entity.Property(e => e.Year).HasColumnName("year");
 
-            entity.HasOne(d => d.Account).WithOne(p => p.Intern)
-                .HasForeignKey<Intern>(d => d.AccountId)
-                .HasConstraintName("intern_account_id_fkey");
+            entity.HasOne(d => d.IdNavigation).WithOne(p => p.Intern)
+                .HasForeignKey<Intern>(d => d.Id)
+                .HasConstraintName("intern_id_fkey");
 
-            entity.HasOne(d => d.Department).WithMany(p => p.Interns)
-                .HasForeignKey(d => d.DepartmentId)
+            entity.HasOne(d => d.IdDepartmentNavigation).WithMany(p => p.Interns)
+                .HasForeignKey(d => d.IdDepartment)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("intern_department_id_fkey");
+                .HasConstraintName("intern_id_department_fkey");
 
-            entity.HasOne(d => d.Faculty).WithMany(p => p.Interns)
-                .HasForeignKey(d => d.FacultyId)
+            entity.HasOne(d => d.IdFacultyNavigation).WithMany(p => p.Interns)
+                .HasForeignKey(d => d.IdFaculty)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("intern_faculty_id_fkey");
-        });
+                .HasConstraintName("intern_id_faculty_fkey");
 
-        modelBuilder.Entity<InternReport>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("intern_report_pkey");
+            entity.HasOne(d => d.IdLecturerNavigation).WithMany(p => p.Interns)
+                .HasForeignKey(d => d.IdLecturer)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("intern_id_lecturer_fkey");
 
-            entity.ToTable("intern_report");
+            entity.HasOne(d => d.IdProjectNavigation).WithMany(p => p.Interns)
+                .HasForeignKey(d => d.IdProject)
+                .HasConstraintName("intern_id_project_fkey");
 
-            entity.HasIndex(e => new { e.InternId, e.ReportId }, "intern_report_intern_id_report_id_key").IsUnique();
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.InternId)
-                .HasMaxLength(9)
-                .HasColumnName("intern_id");
-            entity.Property(e => e.ReportId).HasColumnName("report_id");
-
-            entity.HasOne(d => d.Report).WithMany(p => p.InternReports)
-                .HasForeignKey(d => d.ReportId)
-                .HasConstraintName("intern_report_report_id_fkey");
+            entity.HasMany(d => d.IdReports).WithMany(p => p.IdInterns)
+                .UsingEntity<Dictionary<string, object>>(
+                    "InternReport",
+                    r => r.HasOne<Report>().WithMany()
+                        .HasForeignKey("IdReport")
+                        .HasConstraintName("intern_report_id_report_fkey"),
+                    l => l.HasOne<Intern>().WithMany()
+                        .HasForeignKey("IdIntern")
+                        .HasConstraintName("intern_report_id_intern_fkey"),
+                    j =>
+                    {
+                        j.HasKey("IdIntern", "IdReport").HasName("intern_report_pkey");
+                        j.ToTable("intern_report");
+                        j.IndexerProperty<string>("IdIntern")
+                            .HasMaxLength(11)
+                            .HasColumnName("id_intern");
+                        j.IndexerProperty<int>("IdReport").HasColumnName("id_report");
+                    });
         });
 
         modelBuilder.Entity<Lecturer>(entity =>
@@ -163,39 +163,34 @@ public partial class InternManagerContext : DbContext
 
             entity.ToTable("lecturer");
 
-            entity.HasIndex(e => e.AccountId, "lecturer_account_id_key").IsUnique();
-
             entity.Property(e => e.Id)
-                .HasMaxLength(9)
+                .HasMaxLength(11)
                 .HasColumnName("id");
-            entity.Property(e => e.AccountId)
-                .HasMaxLength(9)
-                .HasColumnName("account_id");
             entity.Property(e => e.Avatar)
                 .HasMaxLength(1024)
                 .HasColumnName("avatar");
-            entity.Property(e => e.DepartmentId).HasColumnName("department_id");
-            entity.Property(e => e.FacultyId).HasColumnName("faculty_id");
             entity.Property(e => e.FullName)
                 .HasMaxLength(100)
                 .HasColumnName("full_name");
+            entity.Property(e => e.IdDepartment).HasColumnName("id_department");
+            entity.Property(e => e.IdFaculty).HasColumnName("id_faculty");
             entity.Property(e => e.PhoneNumber)
                 .HasMaxLength(13)
                 .HasColumnName("phone_number");
 
-            entity.HasOne(d => d.Account).WithOne(p => p.Lecturer)
-                .HasForeignKey<Lecturer>(d => d.AccountId)
-                .HasConstraintName("lecturer_account_id_fkey");
+            entity.HasOne(d => d.IdNavigation).WithOne(p => p.Lecturer)
+                .HasForeignKey<Lecturer>(d => d.Id)
+                .HasConstraintName("lecturer_id_fkey");
 
-            entity.HasOne(d => d.Department).WithMany(p => p.Lecturers)
-                .HasForeignKey(d => d.DepartmentId)
+            entity.HasOne(d => d.IdDepartmentNavigation).WithMany(p => p.Lecturers)
+                .HasForeignKey(d => d.IdDepartment)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("lecturer_department_id_fkey");
+                .HasConstraintName("lecturer_id_department_fkey");
 
-            entity.HasOne(d => d.Faculty).WithMany(p => p.Lecturers)
-                .HasForeignKey(d => d.FacultyId)
+            entity.HasOne(d => d.IdFacultyNavigation).WithMany(p => p.Lecturers)
+                .HasForeignKey(d => d.IdFaculty)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("lecturer_faculty_id_fkey");
+                .HasConstraintName("lecturer_id_faculty_fkey");
         });
 
         modelBuilder.Entity<Project>(entity =>
@@ -204,39 +199,32 @@ public partial class InternManagerContext : DbContext
 
             entity.ToTable("project");
 
-            entity.HasIndex(e => e.InternId, "project_intern_id_key").IsUnique();
+            entity.HasIndex(e => e.Name, "project_name_key").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.InternId)
-                .HasMaxLength(9)
-                .HasColumnName("intern_id");
             entity.Property(e => e.Name)
                 .HasMaxLength(200)
                 .HasColumnName("name");
-
-            entity.HasOne(d => d.Intern).WithOne(p => p.Project)
-                .HasForeignKey<Project>(d => d.InternId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("project_intern_id_fkey");
         });
 
         modelBuilder.Entity<RefreshToken>(entity =>
         {
-            entity.HasKey(e => e.IdUser).HasName("refresh_token_pkey");
+            entity.HasKey(e => e.Id).HasName("refresh_token_pkey");
 
             entity.ToTable("refresh_token");
 
-            entity.Property(e => e.IdUser)
-                .HasMaxLength(9)
-                .HasColumnName("id_user");
+            entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Exp)
                 .HasDefaultValueSql("(CURRENT_TIMESTAMP + '7 days'::interval)")
                 .HasColumnName("exp");
+            entity.Property(e => e.IdAccount)
+                .HasMaxLength(11)
+                .HasColumnName("id_account");
             entity.Property(e => e.Value).HasColumnName("value");
 
-            entity.HasOne(d => d.IdUserNavigation).WithOne(p => p.RefreshToken)
-                .HasForeignKey<RefreshToken>(d => d.IdUser)
-                .HasConstraintName("refresh_token_id_user_fkey");
+            entity.HasOne(d => d.IdAccountNavigation).WithMany(p => p.RefreshTokens)
+                .HasForeignKey(d => d.IdAccount)
+                .HasConstraintName("refresh_token_id_account_fkey");
         });
 
         modelBuilder.Entity<Report>(entity =>
@@ -259,14 +247,18 @@ public partial class InternManagerContext : DbContext
 
             entity.ToTable("timesheet");
 
-            entity.HasIndex(e => new { e.InternId, e.WorkDay }, "timesheet_intern_id_work_day_key").IsUnique();
+            entity.HasIndex(e => new { e.IdIntern, e.WorkDay }, "timesheet_id_intern_work_day_key").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Hours).HasColumnName("hours");
-            entity.Property(e => e.InternId)
-                .HasMaxLength(9)
-                .HasColumnName("intern_id");
+            entity.Property(e => e.IdIntern)
+                .HasMaxLength(11)
+                .HasColumnName("id_intern");
             entity.Property(e => e.WorkDay).HasColumnName("work_day");
+
+            entity.HasOne(d => d.IdInternNavigation).WithMany(p => p.Timesheets)
+                .HasForeignKey(d => d.IdIntern)
+                .HasConstraintName("timesheet_id_intern_fkey");
         });
 
         OnModelCreatingPartial(modelBuilder);

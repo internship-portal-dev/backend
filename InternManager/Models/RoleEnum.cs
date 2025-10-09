@@ -1,11 +1,11 @@
-﻿using NpgsqlTypes; 
+﻿using NpgsqlTypes;
 
 namespace InternManager.Models
 {
     public enum RoleEnum
     {
         [PgName("sinhvien")]
-        sinhvien,
+        sinhvien,
 
         [PgName("khoa")]
         khoa,
