@@ -44,6 +44,12 @@ namespace InternManager.Features.Student.GetProfile
             var startOfWeek = today.AddDays(-daysToMonday);
             var endOfWeek = startOfWeek.AddDays(6);
 
+            var timeSheets = timesheet.Where(p => p.WorkDay >= startOfWeek && p.WorkDay <= endOfWeek).Select(t => new Daily
+            {
+                Date = t.WorkDay.ToDateTime(TimeOnly.MinValue),
+                Hours = t.Hours
+            }).ToList();
+
             var monthlySummary = timesheet
                 .GroupBy(p => new { p.WorkDay.Year, p.WorkDay.Month })
                 .OrderByDescending(p => p.Key.Year).ThenByDescending(p => p.Key.Month)
@@ -53,7 +59,7 @@ namespace InternManager.Features.Student.GetProfile
                     Hours = g.Sum(p => p.Hours)
                 }).ToList();
 
-            var report = intern.IdReports.Select(p => new Report
+            var reports = intern.IdReports.Select(p => new Report
             {
                 Title = p.Title,
                 Note = p.Note,
@@ -73,13 +79,9 @@ namespace InternManager.Features.Student.GetProfile
                     Batch = intern.Batch,
                     Project = intern.IdProjectNavigation?.Name ?? "không có project",
                     Status = intern.Status.ToString(),
-                    TimeSheet = timesheet.Where(p => p.WorkDay >= startOfWeek && p.WorkDay <= endOfWeek).Select(t => new Daily
-                    {
-                        Date = t.WorkDay.ToDateTime(TimeOnly.MinValue),
-                        Hours = t.Hours
-                    }).ToList(),
+                    TimeSheet = timeSheets,
                     MonthlySummary = monthlySummary,
-                    Report = report,
+                    Report = reports,
                     Advisor = new Teacher
                     {
                         FullName = intern.IdLecturerNavigation.FullName ,
@@ -87,7 +89,6 @@ namespace InternManager.Features.Student.GetProfile
                         Faculty =intern.IdLecturerNavigation.IdFacultyNavigation.Faculty1,
                         PhoneNumber = intern.IdLecturerNavigation.PhoneNumber
                     }
-
                 }
             };
         }

@@ -4,13 +4,13 @@ namespace InternManager.Models
 {
     public enum InternStatusEnum
     {
-        [PgName("đang thực tập")]
-        DangThucTap,
+        [PgName("active")]
+        active,
 
-        [PgName("tạm ngưng")]
-        TamNgung,
+        [PgName("paused")]
+        paused,
 
-        [PgName("đã hoàn thành")]
-        DaHoanThanh
+        [PgName("done")]
+        done
     }
 }

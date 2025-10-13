@@ -20,7 +20,7 @@ namespace InternManager.Features.Authen
             _mediator = mediator;
         }
 
-        [HttpPost("gettoken")]
+        [HttpPost("get-token")]
         [AllowAnonymous]
         public async Task<IActionResult> GetToken(GetTokenCommand request,CancellationToken cancellationToken)
         {
@@ -37,7 +37,7 @@ namespace InternManager.Features.Authen
             return Ok(x);
         }
 
-        [HttpPost("loguout")]
+        [HttpPost("logout")]
         public async Task<IActionResult> Logout(LogoutCommand request, CancellationToken cancellationToken)
         {
             var x = await _mediator.Send(request, cancellationToken);
