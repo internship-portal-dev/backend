@@ -6,6 +6,7 @@ namespace InternManager.Models;
 public partial class Lecturer
 {
     public string Id { get; set; } = null!;
+    public string LecturerCode { get; set; } = null!;
 
     public string FullName { get; set; } = null!;
 

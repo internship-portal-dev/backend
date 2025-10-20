@@ -1,6 +1,8 @@
-﻿namespace InternManager.Features.Apartment.GetDashboard
+﻿using InternManager.Models;
+
+namespace InternManager.Features.department.GetDashboard
 {
-    public record GetDashboardResponse
+    public record GetDashboarddepartmentResponse
     {
         public int StatusActive { get; set; }
         public int StatusPaused { get; set; }
@@ -18,13 +20,13 @@
         public int HoursTotals { get; set; }
         public int HoursThisMonth { get; set; }
         public string Faculty { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
+        public InternStatusEnum Status { get; set; }
     }
 
     public record PageInfo
     {
-        public int? NextCursor { get; set; }
-        public int? PrevCursor { get; set; }
+        public string? NextCursor { get; set; }
+        public string? PrevCursor { get; set; }
         public bool NextPage { get; set; }
         public bool PrevPage { get; set; }
     }

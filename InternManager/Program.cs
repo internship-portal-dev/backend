@@ -92,7 +92,7 @@ builder.Services.AddAuthentication()
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy("sinhvien", p => p.RequireClaim(ClaimTypes.Role, new[] { "donvi", "sinhvien", "khoa" }));
-    o.AddPolicy("donvi", p => p.RequireClaim(ClaimTypes.Role, "donvi"));
+    o.AddPolicy("donvi", p => p.RequireClaim(ClaimTypes.Role, "donvi","khoa"));
     o.AddPolicy("khoa", p => p.RequireClaim(ClaimTypes.Role, "khoa"));
 });
 builder.Services.AddHttpContextAccessor();

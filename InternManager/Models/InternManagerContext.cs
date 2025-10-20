@@ -32,23 +32,35 @@ public partial class InternManagerContext : DbContext
     public virtual DbSet<Report> Reports { get; set; }
 
     public virtual DbSet<Timesheet> Timesheets { get; set; }
+    public virtual DbSet<ApplicationForm> ApplicationForms { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
-            .HasPostgresEnum("intern_status_enum", new[] { "active", "paused", "done" })
-            .HasPostgresEnum("role_enum", new[] { "sinhvien", "khoa", "donvi" });
+            .HasPostgresEnum<InternStatusEnum>()
+            .HasPostgresEnum<RoleEnum>();
 
-        modelBuilder.Entity<Account>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("account_pkey");
+        //modelBuilder.Entity<Account>(entity =>
+        //{
+        //    entity.HasKey(e => e.Id).HasName("pk_account");
+            
+        //    entity.ToTable("account");
 
-            entity.ToTable("account");
-
-            entity.Property(e => e.Id)
-                .HasMaxLength(11)
-                .HasColumnName("id");
-            entity.Property(e => e.Password).HasColumnName("password");
-        });
+        //    entity.Property(e => e.Id)
+        //        .HasColumnName("id")
+        //        .UseSerialColumn();
+        //    entity.Property(e => e.AccountCode)
+        //        .HasMaxLength(11)
+        //        .HasColumnName("account_code")
+        //        .IsRequired();
+        //    entity.Property(e => e.Password)
+        //        .HasColumnType("text")
+        //        .HasColumnName("password")
+        //        .IsRequired();
+        //    entity.Property(e => e.Role)
+        //        .HasColumnName("role")
+        //        .HasColumnType("role_enum")
+        //        .IsRequired();
+        //});
 
         modelBuilder.Entity<Department>(entity =>
         {
@@ -202,37 +214,33 @@ public partial class InternManagerContext : DbContext
                 .HasColumnName("name");
         });
 
-        modelBuilder.Entity<RefreshToken>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("refresh_token_pkey");
+        //modelBuilder.Entity<RefreshToken>(o =>
+        //{
+        //    o.ToTable("refresh_token");
 
-            entity.ToTable("refresh_token");
+        //    o.HasKey(e => e.Id).HasName("pk_refresh_token");
 
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Exp)
-                .HasDefaultValueSql("(CURRENT_TIMESTAMP + '7 days'::interval)")
-                .HasColumnName("exp");
-            entity.Property(e => e.IdAccount)
-                .HasMaxLength(11)
-                .HasColumnName("id_account");
-            entity.Property(e => e.Value).HasColumnName("value");
+        //    o.Property(e => e.Id).HasColumnName("id").UseSerialColumn();
+        //    o.Property(e => e.Value).HasColumnName("value").HasColumnType("text");
+        //    o.Property(e => e.Exp).HasDefaultValueSql("(CURRENT_TIMESTAMP + '7 days'::interval)")
+        //        .HasColumnName("exp");
+        //    o.Property(e => e.IdAccount).HasMaxLength(11).HasColumnName("id_account");
 
-            entity.HasOne(d => d.IdAccountNavigation).WithMany(p => p.RefreshTokens)
-                .HasForeignKey(d => d.IdAccount)
-                .HasConstraintName("refresh_token_id_account_fkey");
-        });
+        //    o.HasOne(d => d.Account).WithMany(p => p.RefreshTokens).HasForeignKey(d => d.IdAccount)
+        //        .HasConstraintName("fk_refresh_token_id_account");
+        //});
 
         modelBuilder.Entity<Report>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("report_pkey");
+            entity.HasKey(e => e.Id).HasName("pk_report");
 
             entity.ToTable("report");
 
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Note).HasColumnName("note");
+            entity.Property(e => e.Id).HasColumnName("id").UseSerialColumn();
             entity.Property(e => e.Title)
-                .HasMaxLength(200)
-                .HasColumnName("title");
+                   .HasMaxLength(200)
+                   .HasColumnName("title").IsRequired();
+            entity.Property(e => e.Note).HasColumnName("text").IsRequired();
             entity.Property(e => e.WorkDay).HasColumnName("work_day");
         });
 
@@ -255,6 +263,32 @@ public partial class InternManagerContext : DbContext
                 .HasForeignKey(d => d.IdIntern)
                 .HasConstraintName("timesheet_id_intern_fkey");
         });
+
+        //modelBuilder.Entity<ApplicationForm>(o =>
+        //{
+        //    o.ToTable("application_form", p =>
+        //    {
+        //        p.HasCheckConstraint("ck_application_form_email_format", "email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'");
+        //    });
+
+        //    o.HasKey(e => e.Id).HasName("pk_application_form");
+
+        //    o.Property(e => e.Id).HasColumnName("id").UseSerialColumn();
+        //    o.Property(e => e.StudentCode).HasMaxLength(9).HasColumnName("student_code").IsRequired();
+        //    o.Property(e => e.FullName).HasMaxLength(200).HasColumnName("full_name").IsRequired();
+        //    o.Property(e => e.Class).HasMaxLength(50).HasColumnName("class").IsRequired();
+        //    o.Property(e => e.Email).HasMaxLength(200).HasColumnName("email").IsRequired();
+        //    o.Property(e => e.PhoneNumber).HasMaxLength(13).HasColumnName("phone_number").IsRequired();
+        //    o.Property(e => e.IdCard).HasMaxLength(100).HasColumnName("id_card").IsRequired();
+        //    o.Property(e => e.Faculty).HasMaxLength(100).HasColumnName("faculty").IsRequired();
+        //    o.Property(e => e.Position).HasMaxLength(100).HasColumnName("position").IsRequired();
+        //    o.Property(e => e.InternshipAttempt).HasColumnName("internship_attempt").HasColumnType("bit").IsRequired();
+
+        //    o.HasIndex(e => e.StudentCode).IsUnique().HasDatabaseName("uq_application_form_student_code");
+        //    o.HasIndex(e => e.PhoneNumber).IsUnique().HasDatabaseName("uq_application_form_phone_number");
+        //    o.HasIndex(e => e.Email).IsUnique().HasDatabaseName("uq_application_form_email");
+        //    o.HasIndex(e => e.IdCard).IsUnique().HasDatabaseName("uq_application_form_id_card");
+        //});
 
         OnModelCreatingPartial(modelBuilder);
     }

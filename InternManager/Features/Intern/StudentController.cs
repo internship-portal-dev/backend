@@ -18,8 +18,8 @@ namespace InternManager.Features.Student
             _mediator = mediator;
         }
 
-        [HttpGet("get-me-intern")]
-        [Authorize]
+        [HttpGet]
+        [Authorize(Policy = "sinhvien")]
         public async Task<IActionResult> GetMeIntern(GetProfileQuery request,CancellationToken cancellationToken)
         {
             var x = await _mediator.Send(request ,cancellationToken);

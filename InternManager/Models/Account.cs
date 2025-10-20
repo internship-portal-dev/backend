@@ -3,10 +3,10 @@ using System.Collections.Generic;
 
 namespace InternManager.Models;
 
-public partial class Account
+public class Account
 {
     public string Id { get; set; } = null!;
-
+    public string AccountCode { get; set; } = null!;
     public string Password { get; set; } = null!;
     public RoleEnum Role { get; set; }
 

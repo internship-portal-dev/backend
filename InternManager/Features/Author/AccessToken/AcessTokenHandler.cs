@@ -27,7 +27,9 @@ namespace InternManager.Features.Author.AccessToken
             var claims = new List<Claim>()
             {
                 new Claim(ClaimTypes.NameIdentifier, request.IdAccount.ToString()),
-                new Claim(ClaimTypes.Role, request.Role.ToString())
+                new Claim(ClaimTypes.Role, request.Role.ToString()),
+                new Claim("department",request.Department.ToString()),
+                new Claim("faculty",request.Faculty?.ToString() ?? string.Empty)
             };
 
             var tokenDesc = new SecurityTokenDescriptor

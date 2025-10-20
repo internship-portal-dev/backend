@@ -35,35 +35,9 @@ namespace InternManager.Features.Student.GetProfile
 
             var timesheet = await _dbContext.Timesheets.Where(p => p.IdIntern == idUser).Select(p => new { p.Hours, p.WorkDay }).ToListAsync(cancellationToken);
 
-            var daysTotals = timesheet.Count;
-            var hoursTotals = timesheet.Sum(p => p.Hours);
-            var hoursThisMonth = timesheet.Where(p => p.WorkDay.Year == today.Year && p.WorkDay.Month == today.Month).Sum(p => p.Hours);
-
-            var dayOfWeek = today.DayOfWeek;
-            var daysToMonday = dayOfWeek == DayOfWeek.Sunday ? 6 : (int)dayOfWeek - 1;
+            var daysToMonday = today.DayOfWeek == DayOfWeek.Sunday ? 6 : (int)today.DayOfWeek - 1;
             var startOfWeek = today.AddDays(-daysToMonday);
             var endOfWeek = startOfWeek.AddDays(6);
-
-            var timeSheets = timesheet.Where(p => p.WorkDay >= startOfWeek && p.WorkDay <= endOfWeek).Select(t => new Daily
-            {
-                Date = t.WorkDay.ToDateTime(TimeOnly.MinValue),
-                Hours = t.Hours
-            }).ToList();
-
-            var monthlySummary = timesheet
-                .GroupBy(p => new { p.WorkDay.Year, p.WorkDay.Month })
-                .OrderByDescending(p => p.Key.Year).ThenByDescending(p => p.Key.Month)
-                .Select(g => new Monthly
-                {
-                    MonthYear = "Tháng " + g.Key.Month + ", " + g.Key.Year,
-                    Hours = g.Sum(p => p.Hours)
-                }).ToList();
-
-            var reports = intern.IdReports.Select(p => new Report
-            {
-                Title = p.Title,
-                Note = p.Note,
-            }).ToList();
 
             return new BaseResponse<GetProfileResponse>()
             {
@@ -71,17 +45,32 @@ namespace InternManager.Features.Student.GetProfile
                 Data = new GetProfileResponse()
                 {
                     FullName = intern.FullName,
-                    HoursTotals = hoursTotals,
-                    HoursThisMonth = hoursThisMonth,
-                    DaysTotals = daysTotals,
+                    HoursTotals = timesheet.Sum(p=>p.Hours),
+                    HoursThisMonth = timesheet.Where(p => p.WorkDay.Year == today.Year && p.WorkDay.Month == today.Month).Sum(p => p.Hours),
+                    DaysTotals = timesheet.Count,
                     Faculty = intern.IdFacultyNavigation.Faculty1,
                     Department = intern.IdDepartmentNavigation.Department1,
                     Batch = intern.Batch,
                     Project = intern.IdProjectNavigation?.Name ?? "không có project",
                     Status = intern.Status.ToString(),
-                    TimeSheet = timeSheets,
-                    MonthlySummary = monthlySummary,
-                    Report = reports,
+                    TimeSheet = timesheet.Where(p => p.WorkDay >= startOfWeek && p.WorkDay <= endOfWeek).Select(t => new Daily
+                    {
+                        Date = t.WorkDay.ToDateTime(TimeOnly.MinValue),
+                        Hours = t.Hours
+                    }).ToList(),
+                    MonthlySummary = timesheet
+                .GroupBy(p => new { p.WorkDay.Year, p.WorkDay.Month })
+                .OrderByDescending(p => p.Key.Year).ThenByDescending(p => p.Key.Month)
+                .Select(g => new Monthly
+                {
+                    MonthYear = "Tháng " + g.Key.Month + ", " + g.Key.Year,
+                    Hours = g.Sum(p => p.Hours)
+                }).ToList(),
+                    Report = intern.IdReports.Select(p => new Report
+                    {
+                        Title = p.Title,
+                        Note = p.Note,
+                    }).ToList(),
                     Advisor = new Teacher
                     {
                         FullName = intern.IdLecturerNavigation.FullName ,

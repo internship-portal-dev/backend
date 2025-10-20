@@ -11,7 +11,7 @@ public partial class Timesheet
 
     public int Hours { get; set; }
 
-    public DateOnly WorkDay { get; set; }
+    public virtual DateOnly WorkDay { get; set; }
 
     public virtual Intern IdInternNavigation { get; set; } = null!;
 }

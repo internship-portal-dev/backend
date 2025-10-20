@@ -6,6 +6,7 @@ namespace InternManager.Models;
 public partial class Intern
 {
     public string Id { get; set; } = null!;
+    public string StudentCode { get; set; } = null!;
 
     public string FullName { get; set; } = null!;
 
@@ -22,7 +23,6 @@ public partial class Intern
     public int IdDepartment { get; set; }
 
     public int? IdProject { get; set; }
-
     public virtual Department IdDepartmentNavigation { get; set; } = null!;
 
     public virtual Faculty IdFacultyNavigation { get; set; } = null!;

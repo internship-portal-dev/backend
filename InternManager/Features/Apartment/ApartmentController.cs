@@ -1,25 +1,25 @@
-﻿using InternManager.Features.Apartment.GetDashboard;
+﻿using InternManager.Features.department.GetDashboard;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace InternManager.Features.Apartment
+namespace InternManager.Features.department
 {
-    [Route("api/apartment")]
+    [Route("api/department")]
     [ApiController]
-    public class ApartmentController : ControllerBase
+    public class departmentController : ControllerBase
     {
         private readonly IMediator _mediator;
 
-        public ApartmentController(IMediator mediator)
+        public departmentController(IMediator mediator)
         {
             _mediator = mediator;
         }
 
-        [HttpGet("get-dashboard-apartment")]
+        [HttpGet]
         [Authorize(Policy = "donvi")]
-        public async Task<IActionResult> GetDashboardApartment([FromQuery] GetDashboardQuery request ,CancellationToken cancellation)
+        public async Task<IActionResult> GetDashboarddepartment([FromQuery] GetDashboarddepartmentQuery request ,CancellationToken cancellation)
         {
             var x = await _mediator.Send(request, cancellation);
             return Ok(x);
