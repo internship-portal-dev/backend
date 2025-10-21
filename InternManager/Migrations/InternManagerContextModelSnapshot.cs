@@ -26,10 +26,18 @@ namespace InternManager.Migrations
 
             modelBuilder.Entity("InternManager.Models.Account", b =>
                 {
-                    b.Property<string>("Id")
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
+
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("character varying(11)")
-                        .HasColumnName("id");
+                        .HasColumnName("account_code");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -37,80 +45,165 @@ namespace InternManager.Migrations
                         .HasColumnName("password");
 
                     b.Property<RoleEnum>("Role")
-                        .HasColumnType("role_enum");
+                        .HasColumnType("role_enum")
+                        .HasColumnName("role");
 
                     b.HasKey("Id")
-                        .HasName("account_pkey");
+                        .HasName("pk_account");
 
                     b.ToTable("account", (string)null);
                 });
 
-            modelBuilder.Entity("InternManager.Models.Department", b =>
+            modelBuilder.Entity("InternManager.Models.ApplicationForm", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
-                    b.Property<string>("Department1")
+                    b.Property<string>("Class")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
-                        .HasColumnName("department");
+                        .HasColumnName("class");
 
-                    b.Property<int?>("IdFaculty")
-                        .HasColumnType("integer")
-                        .HasColumnName("id_faculty");
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Faculty")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("faculty");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("full_name");
+
+                    b.Property<string>("IdCard")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("id_card");
+
+                    b.Property<bool>("InternshipAttempt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("internship_attempt");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)")
+                        .HasColumnName("phone_number");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("position");
+
+                    b.Property<string>("StudentCode")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("student_code");
 
                     b.HasKey("Id")
-                        .HasName("department_pkey");
+                        .HasName("pk_application_form");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("uq_application_form_email");
+
+                    b.HasIndex("IdCard")
+                        .IsUnique()
+                        .HasDatabaseName("uq_application_form_id_card");
+
+                    b.HasIndex("PhoneNumber")
+                        .IsUnique()
+                        .HasDatabaseName("uq_application_form_phone_number");
+
+                    b.HasIndex("StudentCode")
+                        .IsUnique()
+                        .HasDatabaseName("uq_application_form_student_code");
+
+                    b.ToTable("application_form", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_application_form_email_format", "email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'");
+                        });
+                });
+
+            modelBuilder.Entity("InternManager.Models.Department", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
+
+                    b.Property<short?>("IdFaculty")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id_faculty");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_department");
 
                     b.HasIndex("IdFaculty");
 
-                    b.HasIndex(new[] { "Department1" }, "department_department_key")
-                        .IsUnique();
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("uq_department_name");
 
                     b.ToTable("department", (string)null);
                 });
 
             modelBuilder.Entity("InternManager.Models.Faculty", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
-                    b.Property<string>("Faculty1")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
-                        .HasColumnName("faculty");
+                        .HasColumnName("name");
 
                     b.HasKey("Id")
-                        .HasName("faculty_pkey");
+                        .HasName("pk_faculty");
 
-                    b.HasIndex(new[] { "Faculty1" }, "faculty_faculty_key")
-                        .IsUnique();
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("uq_faculty_name");
 
                     b.ToTable("faculty", (string)null);
                 });
 
             modelBuilder.Entity("InternManager.Models.Intern", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    b.Property<string>("Avatar")
-                        .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)")
-                        .HasColumnName("avatar");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
                     b.Property<string>("Batch")
                         .IsRequired()
@@ -124,33 +217,43 @@ namespace InternManager.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("full_name");
 
-                    b.Property<int>("IdDepartment")
-                        .HasColumnType("integer")
+                    b.Property<short>("IdAccount")
+                        .HasMaxLength(11)
+                        .HasColumnType("smallint")
+                        .HasColumnName("id_account");
+
+                    b.Property<short>("IdDepartment")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_department");
 
-                    b.Property<int>("IdFaculty")
-                        .HasColumnType("integer")
+                    b.Property<short>("IdFaculty")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_faculty");
 
-                    b.Property<string>("IdLecturer")
-                        .IsRequired()
+                    b.Property<short>("IdLecturer")
                         .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_lecturer");
 
-                    b.Property<int?>("IdProject")
-                        .HasColumnType("integer")
+                    b.Property<short?>("IdProject")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_project");
 
                     b.Property<InternStatusEnum>("Status")
-                        .HasColumnType("intern_status_enum");
+                        .HasColumnType("intern_status_enum")
+                        .HasColumnName("status");
 
-                    b.Property<int>("Year")
-                        .HasColumnType("integer")
-                        .HasColumnName("year");
+                    b.Property<string>("StudentCode")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("student_code");
 
                     b.HasKey("Id")
-                        .HasName("intern_pkey");
+                        .HasName("pk_intern");
+
+                    b.HasIndex("IdAccount")
+                        .IsUnique();
 
                     b.HasIndex("IdDepartment");
 
@@ -165,16 +268,12 @@ namespace InternManager.Migrations
 
             modelBuilder.Entity("InternManager.Models.Lecturer", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    b.Property<string>("Avatar")
-                        .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)")
-                        .HasColumnName("avatar");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -182,13 +281,23 @@ namespace InternManager.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("full_name");
 
-                    b.Property<int>("IdDepartment")
-                        .HasColumnType("integer")
+                    b.Property<short>("IdAccount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id_account");
+
+                    b.Property<short>("IdDepartment")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_department");
 
-                    b.Property<int>("IdFaculty")
-                        .HasColumnType("integer")
+                    b.Property<short>("IdFaculty")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_faculty");
+
+                    b.Property<string>("LecturerCode")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("lecturer_code");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -197,7 +306,10 @@ namespace InternManager.Migrations
                         .HasColumnName("phone_number");
 
                     b.HasKey("Id")
-                        .HasName("lecturer_pkey");
+                        .HasName("pk_lecturer");
+
+                    b.HasIndex("IdAccount")
+                        .IsUnique();
 
                     b.HasIndex("IdDepartment");
 
@@ -208,12 +320,12 @@ namespace InternManager.Migrations
 
             modelBuilder.Entity("InternManager.Models.Project", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -222,33 +334,33 @@ namespace InternManager.Migrations
                         .HasColumnName("name");
 
                     b.HasKey("Id")
-                        .HasName("project_pkey");
+                        .HasName("pk_project");
 
-                    b.HasIndex(new[] { "Name" }, "project_name_key")
-                        .IsUnique();
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("uq_project_name");
 
                     b.ToTable("project", (string)null);
                 });
 
             modelBuilder.Entity("InternManager.Models.RefreshToken", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
-                    b.Property<DateTime?>("Exp")
+                    b.Property<DateTime>("Exp")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("exp")
-                        .HasDefaultValueSql("(CURRENT_TIMESTAMP + '7 days'::interval)");
+                        .HasDefaultValueSql("(CURRENT_TIMESTAMP + interval '7 days')");
 
-                    b.Property<string>("IdAccount")
-                        .IsRequired()
+                    b.Property<short>("IdAccount")
                         .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_account");
 
                     b.Property<string>("Value")
@@ -257,7 +369,7 @@ namespace InternManager.Migrations
                         .HasColumnName("value");
 
                     b.HasKey("Id")
-                        .HasName("refresh_token_pkey");
+                        .HasName("pk_refresh_token");
 
                     b.HasIndex("IdAccount");
 
@@ -266,12 +378,12 @@ namespace InternManager.Migrations
 
             modelBuilder.Entity("InternManager.Models.Report", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
                     b.Property<string>("Note")
                         .IsRequired()
@@ -289,28 +401,27 @@ namespace InternManager.Migrations
                         .HasColumnName("work_day");
 
                     b.HasKey("Id")
-                        .HasName("report_pkey");
+                        .HasName("pk_report");
 
                     b.ToTable("report", (string)null);
                 });
 
             modelBuilder.Entity("InternManager.Models.Timesheet", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<short>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("smallint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<short>("Id"));
 
-                    b.Property<int>("Hours")
-                        .HasColumnType("integer")
+                    b.Property<short>("Hours")
+                        .HasColumnType("smallint")
                         .HasColumnName("hours");
 
-                    b.Property<string>("IdIntern")
-                        .IsRequired()
+                    b.Property<short>("IdIntern")
                         .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_intern");
 
                     b.Property<DateOnly>("WorkDay")
@@ -318,27 +429,33 @@ namespace InternManager.Migrations
                         .HasColumnName("work_day");
 
                     b.HasKey("Id")
-                        .HasName("timesheet_pkey");
+                        .HasName("pk_timesheet");
 
-                    b.HasIndex(new[] { "IdIntern", "WorkDay" }, "timesheet_id_intern_work_day_key")
-                        .IsUnique();
+                    b.HasIndex("IdIntern", "WorkDay")
+                        .IsUnique()
+                        .HasDatabaseName("uq_timesheet_intern_workday");
 
-                    b.ToTable("timesheet", (string)null);
+                    b.ToTable("timesheet", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_timesheet_hours", "hours > 0 AND hours < 9");
+
+                            t.HasCheckConstraint("ck_timesheet_workday", "work_day <= CURRENT_DATE");
+                        });
                 });
 
-            modelBuilder.Entity("InternReport", b =>
+            modelBuilder.Entity("intern_report", b =>
                 {
-                    b.Property<string>("IdIntern")
+                    b.Property<short>("IdIntern")
                         .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_intern");
 
-                    b.Property<int>("IdReport")
-                        .HasColumnType("integer")
+                    b.Property<short>("IdReport")
+                        .HasColumnType("smallint")
                         .HasColumnName("id_report");
 
                     b.HasKey("IdIntern", "IdReport")
-                        .HasName("intern_report_pkey");
+                        .HasName("pk_intern_report");
 
                     b.HasIndex("IdReport");
 
@@ -348,44 +465,51 @@ namespace InternManager.Migrations
             modelBuilder.Entity("InternManager.Models.Department", b =>
                 {
                     b.HasOne("InternManager.Models.Faculty", "IdFacultyNavigation")
-                        .WithMany("Departments")
+                        .WithMany("IdDepartments")
                         .HasForeignKey("IdFaculty")
-                        .HasConstraintName("department_id_faculty_fkey");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_department_faculty");
 
                     b.Navigation("IdFacultyNavigation");
                 });
 
             modelBuilder.Entity("InternManager.Models.Intern", b =>
                 {
-                    b.HasOne("InternManager.Models.Account", "IdNavigation")
-                        .WithOne("Intern")
-                        .HasForeignKey("InternManager.Models.Intern", "Id")
+                    b.HasOne("InternManager.Models.Account", "IdAccountNavigation")
+                        .WithOne("IdIntern")
+                        .HasForeignKey("InternManager.Models.Intern", "IdAccount")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("intern_id_fkey");
+                        .HasConstraintName("fk_intern_account");
 
                     b.HasOne("InternManager.Models.Department", "IdDepartmentNavigation")
-                        .WithMany("Interns")
+                        .WithMany("IdInterns")
                         .HasForeignKey("IdDepartment")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("intern_id_department_fkey");
+                        .HasConstraintName("fk_intern_department");
 
                     b.HasOne("InternManager.Models.Faculty", "IdFacultyNavigation")
-                        .WithMany("Interns")
+                        .WithMany("IdInterns")
                         .HasForeignKey("IdFaculty")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("intern_id_faculty_fkey");
+                        .HasConstraintName("fk_intern_faculty");
 
                     b.HasOne("InternManager.Models.Lecturer", "IdLecturerNavigation")
-                        .WithMany("Interns")
+                        .WithMany("IdInterns")
                         .HasForeignKey("IdLecturer")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("intern_id_lecturer_fkey");
+                        .HasConstraintName("fk_intern_lecturer");
 
                     b.HasOne("InternManager.Models.Project", "IdProjectNavigation")
-                        .WithMany("Interns")
+                        .WithMany("IdInterns")
                         .HasForeignKey("IdProject")
-                        .HasConstraintName("intern_id_project_fkey");
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_intern_project");
+
+                    b.Navigation("IdAccountNavigation");
 
                     b.Navigation("IdDepartmentNavigation");
 
@@ -393,118 +517,118 @@ namespace InternManager.Migrations
 
                     b.Navigation("IdLecturerNavigation");
 
-                    b.Navigation("IdNavigation");
-
                     b.Navigation("IdProjectNavigation");
                 });
 
             modelBuilder.Entity("InternManager.Models.Lecturer", b =>
                 {
-                    b.HasOne("InternManager.Models.Account", "IdNavigation")
-                        .WithOne("Lecturer")
-                        .HasForeignKey("InternManager.Models.Lecturer", "Id")
+                    b.HasOne("InternManager.Models.Account", "IdAccountNavigation")
+                        .WithOne("IdLecturer")
+                        .HasForeignKey("InternManager.Models.Lecturer", "IdAccount")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("lecturer_id_fkey");
+                        .HasConstraintName("fk_lecturer_account");
 
                     b.HasOne("InternManager.Models.Department", "IdDepartmentNavigation")
-                        .WithMany("Lecturers")
+                        .WithMany("IdLecturers")
                         .HasForeignKey("IdDepartment")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("lecturer_id_department_fkey");
+                        .HasConstraintName("fk_lecturer_department");
 
                     b.HasOne("InternManager.Models.Faculty", "IdFacultyNavigation")
-                        .WithMany("Lecturers")
+                        .WithMany("IdLecturers")
                         .HasForeignKey("IdFaculty")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("lecturer_id_faculty_fkey");
+                        .HasConstraintName("fk_lecturer_faculty");
+
+                    b.Navigation("IdAccountNavigation");
 
                     b.Navigation("IdDepartmentNavigation");
 
                     b.Navigation("IdFacultyNavigation");
-
-                    b.Navigation("IdNavigation");
                 });
 
             modelBuilder.Entity("InternManager.Models.RefreshToken", b =>
                 {
-                    b.HasOne("InternManager.Models.Account", "IdAccountNavigation")
-                        .WithMany("RefreshTokens")
+                    b.HasOne("InternManager.Models.Account", "Account")
+                        .WithMany("IdRefreshTokens")
                         .HasForeignKey("IdAccount")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("refresh_token_id_account_fkey");
+                        .HasConstraintName("fk_refresh_token_account");
 
-                    b.Navigation("IdAccountNavigation");
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("InternManager.Models.Timesheet", b =>
                 {
                     b.HasOne("InternManager.Models.Intern", "IdInternNavigation")
-                        .WithMany("Timesheets")
+                        .WithMany("IdTimesheets")
                         .HasForeignKey("IdIntern")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("timesheet_id_intern_fkey");
+                        .HasConstraintName("fk_timesheet_intern");
 
                     b.Navigation("IdInternNavigation");
                 });
 
-            modelBuilder.Entity("InternReport", b =>
+            modelBuilder.Entity("intern_report", b =>
                 {
                     b.HasOne("InternManager.Models.Intern", null)
                         .WithMany()
                         .HasForeignKey("IdIntern")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("intern_report_id_intern_fkey");
+                        .HasConstraintName("fk_intern_report_intern");
 
                     b.HasOne("InternManager.Models.Report", null)
                         .WithMany()
                         .HasForeignKey("IdReport")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("intern_report_id_report_fkey");
+                        .HasConstraintName("fk_intern_report_report");
                 });
 
             modelBuilder.Entity("InternManager.Models.Account", b =>
                 {
-                    b.Navigation("Intern");
+                    b.Navigation("IdIntern");
 
-                    b.Navigation("Lecturer");
+                    b.Navigation("IdLecturer");
 
-                    b.Navigation("RefreshTokens");
+                    b.Navigation("IdRefreshTokens");
                 });
 
             modelBuilder.Entity("InternManager.Models.Department", b =>
                 {
-                    b.Navigation("Interns");
+                    b.Navigation("IdInterns");
 
-                    b.Navigation("Lecturers");
+                    b.Navigation("IdLecturers");
                 });
 
             modelBuilder.Entity("InternManager.Models.Faculty", b =>
                 {
-                    b.Navigation("Departments");
+                    b.Navigation("IdDepartments");
 
-                    b.Navigation("Interns");
+                    b.Navigation("IdInterns");
 
-                    b.Navigation("Lecturers");
+                    b.Navigation("IdLecturers");
                 });
 
             modelBuilder.Entity("InternManager.Models.Intern", b =>
                 {
-                    b.Navigation("Timesheets");
+                    b.Navigation("IdTimesheets");
                 });
 
             modelBuilder.Entity("InternManager.Models.Lecturer", b =>
                 {
-                    b.Navigation("Interns");
+                    b.Navigation("IdInterns");
                 });
 
             modelBuilder.Entity("InternManager.Models.Project", b =>
                 {
-                    b.Navigation("Interns");
+                    b.Navigation("IdInterns");
                 });
 #pragma warning restore 612, 618
         }

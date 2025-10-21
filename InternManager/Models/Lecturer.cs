@@ -5,24 +5,19 @@ namespace InternManager.Models;
 
 public partial class Lecturer
 {
-    public string Id { get; set; } = null!;
+    public short Id { get; set; }
     public string LecturerCode { get; set; } = null!;
 
     public string FullName { get; set; } = null!;
 
-    public string Avatar { get; set; } = null!;
-
     public string PhoneNumber { get; set; } = null!;
+    public short IdAccount { get; set; }
 
-    public int IdFaculty { get; set; }
+    public short IdFaculty { get; set; }
 
-    public int IdDepartment { get; set; }
-
+    public short IdDepartment { get; set; }
+    public virtual Account IdAccountNavigation { get; set; } = null!;
     public virtual Department IdDepartmentNavigation { get; set; } = null!;
-
     public virtual Faculty IdFacultyNavigation { get; set; } = null!;
-
-    public virtual Account IdNavigation { get; set; } = null!;
-
-    public virtual ICollection<Intern> Interns { get; set; } = new List<Intern>();
+    public virtual ICollection<Intern> IdInternsNavi { get; set; } = new List<Intern>();
 }

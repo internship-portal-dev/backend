@@ -5,13 +5,9 @@ namespace InternManager.Models;
 
 public partial class Timesheet
 {
-    public int Id { get; set; }
-
-    public string IdIntern { get; set; } = null!;
-
-    public int Hours { get; set; }
-
+    public short Id { get; set; }
+    public short Hours { get; set; }
     public virtual DateOnly WorkDay { get; set; }
-
+    public short IdIntern { get; set; } 
     public virtual Intern IdInternNavigation { get; set; } = null!;
 }

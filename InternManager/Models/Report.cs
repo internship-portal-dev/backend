@@ -5,7 +5,7 @@ namespace InternManager.Models;
 
 public partial class Report
 {
-    public int Id { get; set; }
+    public short Id { get; set; }
 
     public string Title { get; set; } = null!;
 
@@ -13,5 +13,5 @@ public partial class Report
 
     public virtual DateOnly WorkDay { get; set; }
 
-    public virtual ICollection<Intern> IdInterns { get; set; } = new List<Intern>();
+    public virtual ICollection<Intern> IdInternsNavi { get; set; } = new List<Intern>();
 }

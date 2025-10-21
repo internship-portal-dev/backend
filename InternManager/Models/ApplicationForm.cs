@@ -2,7 +2,7 @@
 {
     public class ApplicationForm
     {
-        public int Id { get; set; }
+        public short Id { get; set; }
         public string StudentCode { get; set; } = null!;
         public string FullName { get; set; } = null!;
         public string Class { get; set; } = null!;

@@ -2,7 +2,7 @@
 
 namespace InternManager.Features.department.GetDashboard
 {
-    public record GetDashboarddepartmentResponse
+    public record GetDashboardDepartmentResponse
     {
         public int StatusActive { get; set; }
         public int StatusPaused { get; set; }
