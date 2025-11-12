@@ -7,10 +7,16 @@ namespace InternManager.Models
         [PgName("sinhvien")]
         sinhvien,
 
+        [PgName("giamsat")]
+        giamsat,
+
         [PgName("khoa")]
         khoa,
 
         [PgName("donvi")]
-        donvi
+        donvi,
+
+        [PgName("admin")]
+        admin
     }
 }

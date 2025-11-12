@@ -25,12 +25,14 @@ public partial class InternManagerContext : DbContext
     public virtual DbSet<Report> Reports { get; set; }
     public virtual DbSet<Timesheet> Timesheets { get; set; }
     public virtual DbSet<ApplicationForm> ApplicationForms { get; set; }
+    public virtual DbSet<Position> Positions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
             .HasPostgresEnum<InternStatusEnum>()
-            .HasPostgresEnum<RoleEnum>();
+            .HasPostgresEnum<RoleEnum>()
+            .HasPostgresEnum<FormStatusEnum>();
 
         modelBuilder.Entity<Account>(entity =>
         {
@@ -119,16 +121,36 @@ public partial class InternManagerContext : DbContext
                 .HasMaxLength(50)
                 .HasColumnName("batch")
                 .IsRequired();
+            entity.Property(e => e.Class)
+                .HasMaxLength(50)
+                .HasColumnName("class")
+                .IsRequired();
+            entity.Property(e => e.Email)
+                .HasMaxLength(200)
+                .HasColumnName("email")
+                .IsRequired();
+            entity.Property(e => e.PhoneNumber)
+                .HasMaxLength(13)
+                .HasColumnName("phone_number")
+                .IsRequired();
+            entity.Property(e => e.IdCard)
+                .HasMaxLength(12)
+                .HasColumnName("id_card")
+                .IsRequired();
             entity.Property(e => e.Status)
                 .HasColumnName("status")
                 .HasColumnType("intern_status_enum")
                 .IsRequired();
+            entity.Property(e => e.IsFirst)
+                .HasColumnName("is_first")
+                .HasColumnType("boolean")
+                .IsRequired();
             entity.Property(e => e.IdAccount)
-                .HasMaxLength(11)
+                .HasColumnType("smallint")
                 .HasColumnName("id_account")
                 .IsRequired();
             entity.Property(e => e.IdLecturer)
-                .HasMaxLength(11)
+                .HasColumnType("smallint")
                 .HasColumnName("id_lecturer")
                 .IsRequired();
             entity.Property(e => e.IdFaculty)
@@ -138,6 +160,10 @@ public partial class InternManagerContext : DbContext
             entity.Property(e => e.IdDepartment)
                 .HasColumnType("smallint")
                 .HasColumnName("id_department")
+                .IsRequired();
+            entity.Property(e => e.IdPosition)
+                .HasColumnType("smallint")
+                .HasColumnName("id_position")
                 .IsRequired();
             entity.Property(e => e.IdProject)
                 .HasColumnType("smallint")
@@ -163,11 +189,20 @@ public partial class InternManagerContext : DbContext
                 .HasForeignKey(d => d.IdDepartment)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("fk_intern_department");
+            entity.HasOne(d => d.IdPositionNavigation)
+                .WithMany(p => p.IdInternsNavi)
+                .HasForeignKey(d => d.IdPosition)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_intern_position");
             entity.HasOne(d => d.IdProjectNavigation)
                 .WithMany(p => p.IdInternsNavi)
                 .HasForeignKey(d => d.IdProject)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("fk_intern_project");
+
+            entity.HasIndex(e => e.IdAccount)
+               .IsUnique()
+               .HasDatabaseName("uq_intern_idAccount");
         });
 
         modelBuilder.Entity<Lecturer>(entity =>
@@ -378,20 +413,35 @@ public partial class InternManagerContext : DbContext
                 .HasColumnName("phone_number")
                 .IsRequired();
             o.Property(e => e.IdCard)
-                .HasMaxLength(100)
+                .HasMaxLength(12)
                 .HasColumnName("id_card")
                 .IsRequired();
-            o.Property(e => e.Faculty)
-                .HasMaxLength(100)
-                .HasColumnName("faculty")
-                .IsRequired();
-            o.Property(e => e.Position)
-                .HasMaxLength(100)
-                .HasColumnName("position")
-                .IsRequired();
-            o.Property(e => e.InternshipAttempt)
-                .HasColumnName("internship_attempt")
+            o.Property(e => e.IsFirst)
+                .HasColumnName("is_first")
                 .HasColumnType("boolean")
+                .IsRequired();
+
+            o.Property(e => e.IdFaculty)
+                .HasColumnName("id_faculty")
+                .HasColumnType("smallint")
+                .IsRequired();
+            o.Property(e => e.IdDepartment)
+                .HasColumnName("id_department")
+                .HasColumnType("smallint")
+                .IsRequired();
+            o.Property(e => e.IdPosition)
+                .HasColumnName("id_position")
+                .HasColumnType("smallint")
+                .IsRequired();
+
+            o.Property(e => e.Status)
+                .HasColumnName("status")
+                .HasColumnType("form_status_enum")
+                .IsRequired();
+            o.Property(e => e.CreatedAt)
+                .HasColumnName("created_at")
+                .HasColumnType("timestamp with time zone")
+                .HasDefaultValueSql("NOW()")
                 .IsRequired();
 
             o.HasIndex(e => e.StudentCode)
@@ -406,10 +456,52 @@ public partial class InternManagerContext : DbContext
             o.HasIndex(e => e.IdCard)
                 .IsUnique()
                 .HasDatabaseName("uq_application_form_id_card");
+
+            o.HasOne(e => e.IdFacultyNavi)
+                .WithMany()
+                .HasForeignKey(e => e.IdFaculty)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_application_form_faculty");
+
+            o.HasOne(e => e.IdDepartmentNavi)
+                .WithMany()
+                .HasForeignKey(e => e.IdDepartment)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_application_form_department");
+
+            o.HasOne(e => e.IdPositionNavi)
+                .WithMany()
+                .HasForeignKey(e => e.IdPosition)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_application_form_position");
+        });
+
+        modelBuilder.Entity<Position>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_position");
+
+            entity.ToTable("position");
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .UseIdentityAlwaysColumn();
+            entity.Property(e => e.Name)
+                .HasMaxLength(100)
+                .HasColumnName("name")
+                .IsRequired();
+            entity.Property(e => e.IdDepartment)
+                .HasColumnType("smallint")
+                .HasColumnName("id_department")
+                .IsRequired();
+
+            entity.HasOne(d => d.IdDepartmentNavi)
+                .WithMany(p => p.IdPositionsNavi)
+                .HasForeignKey(d => d.IdDepartment)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_position_department");
         });
 
         OnModelCreatingPartial(modelBuilder);
     }
-
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

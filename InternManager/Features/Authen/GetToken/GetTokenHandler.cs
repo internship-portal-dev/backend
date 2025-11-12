@@ -26,29 +26,41 @@ namespace InternManager.Features.Authen.GetToken
             if (string.IsNullOrEmpty(rtCookie)) return new BaseResponse<GetTokenResponse> { Message = "Có lỗi xảy ra" };
 
             var hashRT = Hash.GetHash(rtCookie);
-            var rtDb = await _dbContext.RefreshTokens.Include(p=>p.IdAccountNavigation).AsNoTracking().FirstOrDefaultAsync(o=>o.Value == hashRT);
+            var rtDb = await _dbContext.RefreshTokens.Include(p=>p.AccountNavi).AsNoTracking().FirstOrDefaultAsync(o=>o.Value == hashRT);
             if (rtDb == null) return new BaseResponse<GetTokenResponse> { Message = "Có lỗi xảy ra" };
+
+            short? idFaculty = null;
+            short? idDepartment = null;
+
+            if (rtDb.AccountNavi.Role == RoleEnum.khoa || rtDb.AccountNavi.Role == RoleEnum.donvi || rtDb.AccountNavi.Role == RoleEnum.admin)
+            {
+                var lecturer = await _dbContext.Lecturers.AsNoTracking()
+                    .FirstOrDefaultAsync(l => l.IdAccount == rtDb.AccountNavi.Id, cancellationToken);
+
+                if (lecturer != null)
+                {
+                    idFaculty = lecturer.IdFaculty;
+                    idDepartment = lecturer.IdDepartment;
+                }
+            }
 
             var AT = await _mediator.Send(new AccessTokenCommand
             {
-                IdAccount = rtDb.IdAccountNavigation.Id,
-                Role = rtDb.IdAccountNavigation.Role,
+                StudentCode = rtDb.AccountNavi.AccountCode,
+                Role = rtDb.AccountNavi.Role,
+                IdFaculty = idFaculty,
+                IdDepartment = idDepartment
             });
 
             var RT = await _mediator.Send(new RefreshTokenCommand
             {
-                IdAccount = rtDb.IdAccountNavigation.Id,
-                Role = rtDb.IdAccountNavigation.Role,
+                IdAccount = rtDb.AccountNavi.Id,
+                Role = rtDb.AccountNavi.Role,
             });
+
             _dbContext.RefreshTokens.Remove(rtDb);
             await _dbContext.SaveChangesAsync(cancellationToken);
-            var wrapped = new BaseResponse<GetTokenResponse>
-            {
-                Success = true,
-                Message = "test",
-                Data = new GetTokenResponse { AT = "test123" }
-            };
-            Console.WriteLine($"Wrapped: {System.Text.Json.JsonSerializer.Serialize(wrapped)}");
+
             return new BaseResponse<GetTokenResponse>
             {
                 Success = true,

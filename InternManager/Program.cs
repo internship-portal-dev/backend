@@ -1,13 +1,15 @@
+using InternManager.Common.Configuration;
+using InternManager.Models;
+using InternManager.Service.ICreateAccount;
+using InternManager.Service.IIntern;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Npgsql;
 using System.Security.Claims;
 using System.Text;
-using InternManager.Common.Configuration;
-using InternManager.Models;
-using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 var myCors = "_myAllowSpecificOrigins";
@@ -16,9 +18,13 @@ var jwtSetting = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(builder.Configuration.GetConnectionString("DefaultConnections"));
 dataSourceBuilder.MapEnum<InternStatusEnum>("intern_status_enum");
 dataSourceBuilder.MapEnum<RoleEnum>("role_enum");
+dataSourceBuilder.MapEnum<FormStatusEnum>("form_status_enum");
 var dataSource = dataSourceBuilder.Build();
 
 builder.Services.AddOptions<JwtSettings>().Bind(builder.Configuration.GetSection("JwtSettings")).ValidateDataAnnotations().ValidateOnStart();
+
+builder.Services.AddScoped<IAccountService, CreateAccount>();
+builder.Services.AddScoped<IInternService, InternManager.Service.IIntern.InternService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -59,6 +65,7 @@ builder.Services.AddDbContext<InternManagerContext>(options =>
         o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
         o.MapEnum<InternStatusEnum>("intern_status_enum");
         o.MapEnum<RoleEnum>("role_enum");
+        o.MapEnum<FormStatusEnum>("form_status_enum");
     });
 });
 builder.Services.AddCors(options =>
@@ -91,9 +98,11 @@ builder.Services.AddAuthentication()
         });
 builder.Services.AddAuthorization(o =>
 {
-    o.AddPolicy("sinhvien", p => p.RequireClaim(ClaimTypes.Role, new[] { "donvi", "sinhvien", "khoa" }));
-    o.AddPolicy("donvi", p => p.RequireClaim(ClaimTypes.Role, "donvi","khoa"));
-    o.AddPolicy("khoa", p => p.RequireClaim(ClaimTypes.Role, "khoa"));
+    o.AddPolicy("sinhvien", p => p.RequireClaim(ClaimTypes.Role, new[] { "donvi", "sinhvien", "khoa", "admin" }));
+    o.AddPolicy("giamsat", p => p.RequireClaim(ClaimTypes.Role, "sinhvien", "giamsat", "donvi", "khoa"));
+    o.AddPolicy("donvi", p => p.RequireClaim(ClaimTypes.Role, "donvi","khoa", "admin"));
+    o.AddPolicy("khoa", p => p.RequireClaim(ClaimTypes.Role, "khoa", "admin"));
+    o.AddPolicy("admin", p => p.RequireClaim(ClaimTypes.Role, "admin"));
 });
 builder.Services.AddHttpContextAccessor();
 

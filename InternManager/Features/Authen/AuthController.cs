@@ -25,7 +25,6 @@ namespace InternManager.Features.Authen
         public async Task<IActionResult> GetToken(GetTokenCommand request,CancellationToken cancellationToken)
         {
             var x = await _mediator.Send(request, cancellationToken);            
-
             return Ok(x);
         }
 
@@ -38,6 +37,7 @@ namespace InternManager.Features.Authen
         }
 
         [HttpPost("logout")]
+        [Authorize(Policy = "sinhvien")]
         public async Task<IActionResult> Logout(LogoutCommand request, CancellationToken cancellationToken)
         {
             var x = await _mediator.Send(request, cancellationToken);

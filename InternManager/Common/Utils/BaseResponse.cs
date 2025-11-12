@@ -3,13 +3,13 @@
     public record BaseResponse
     {
         public bool Success { get; init; } = false;
-        public string Message { get; init; } = string.Empty;
+        public string Message { get; init; } = null!;
     }
 
     public record BaseResponse<T>
     {
         public bool Success { get; init; } = false;
-        public string Message { get; init; } = string.Empty;
+        public string Message { get; init; } = null!;
         public T? Data { get; init; }
     }
 }

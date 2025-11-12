@@ -9,9 +9,14 @@
         public string Email { get; set; } = null!;
         public string PhoneNumber { get; set; } = null!;
         public string IdCard { get; set; } = null!;
-        public string Faculty { get; set; } = null!;
-        public string Position { get; set; } = null!;
-        public bool InternshipAttempt { get; set; }
-
+        public short IdFaculty { get; set; }
+        public short IdDepartment { get; set; }
+        public short IdPosition { get; set; }
+        public bool IsFirst { get; set; }
+        public FormStatusEnum Status { get; set; }
+        public DateTime CreatedAt { get; set; } 
+        public virtual Faculty IdFacultyNavi { get; set; } = null!;
+        public virtual Department IdDepartmentNavi { get; set; } = null!;
+        public virtual Position IdPositionNavi { get; set; } = null!;
     }
 }

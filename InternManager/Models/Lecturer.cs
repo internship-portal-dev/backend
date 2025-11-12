@@ -13,11 +13,11 @@ public partial class Lecturer
     public string PhoneNumber { get; set; } = null!;
     public short IdAccount { get; set; }
 
-    public short IdFaculty { get; set; }
+    public short? IdFaculty { get; set; }
 
     public short IdDepartment { get; set; }
     public virtual Account IdAccountNavigation { get; set; } = null!;
     public virtual Department IdDepartmentNavigation { get; set; } = null!;
-    public virtual Faculty IdFacultyNavigation { get; set; } = null!;
+    public virtual Faculty? IdFacultyNavigation { get; set; }
     public virtual ICollection<Intern> IdInternsNavi { get; set; } = new List<Intern>();
 }

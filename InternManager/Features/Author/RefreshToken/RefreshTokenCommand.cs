@@ -7,7 +7,7 @@ namespace InternManager.Features.Author.RefreshToken
     public class RefreshTokenCommand : IRequest<Unit>
     {
         [Required(ErrorMessage = "IdAccount đang trống")]
-        public string IdAccount { get; set; } = string.Empty;
+        public short IdAccount { get; set; }
 
         [Required(ErrorMessage = "IdAccount đang trống")]
         public RoleEnum Role { get; set; } 
