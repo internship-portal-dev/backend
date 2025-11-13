@@ -125,7 +125,7 @@ namespace InternManager.Migrations
                     full_name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     phone_number = table.Column<string>(type: "character varying(13)", maxLength: 13, nullable: false),
                     id_account = table.Column<short>(type: "smallint", nullable: false),
-                    id_faculty = table.Column<short>(type: "smallint", nullable: false),
+                    id_faculty = table.Column<short>(type: "smallint", nullable: true),
                     id_department = table.Column<short>(type: "smallint", nullable: false)
                 },
                 constraints: table =>

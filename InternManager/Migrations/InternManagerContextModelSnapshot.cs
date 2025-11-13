@@ -339,7 +339,7 @@ namespace InternManager.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("id_department");
 
-                    b.Property<short>("IdFaculty")
+                    b.Property<short?>("IdFaculty")
                         .HasColumnType("smallint")
                         .HasColumnName("id_faculty");
 
@@ -656,7 +656,6 @@ namespace InternManager.Migrations
                         .WithMany("IdLecturersNavi")
                         .HasForeignKey("IdFaculty")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_lecturer_faculty");
 
                     b.Navigation("IdAccountNavigation");

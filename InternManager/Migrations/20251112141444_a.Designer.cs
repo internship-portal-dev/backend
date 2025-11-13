@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InternManager.Migrations
 {
     [DbContext(typeof(InternManagerContext))]
-    [Migration("20251111152151_a")]
+    [Migration("20251112141444_a")]
     partial class a
     {
         /// <inheritdoc />
@@ -342,7 +342,7 @@ namespace InternManager.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("id_department");
 
-                    b.Property<short>("IdFaculty")
+                    b.Property<short?>("IdFaculty")
                         .HasColumnType("smallint")
                         .HasColumnName("id_faculty");
 
@@ -659,7 +659,6 @@ namespace InternManager.Migrations
                         .WithMany("IdLecturersNavi")
                         .HasForeignKey("IdFaculty")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_lecturer_faculty");
 
                     b.Navigation("IdAccountNavigation");
