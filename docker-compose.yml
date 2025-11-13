@@ -7,18 +7,18 @@ services:
       context: .
       dockerfile: InternManager/Dockerfile
     ports:
-      - "5000:5000"
-      - "5001:5001"
+     - "${API_PORT:}:5000"
+     - "${API_PORT_SSL:}:5001"
     depends_on:
       - postgresdb
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ${ASPNETCORE_ENVIRONMENT}
   postgresdb:
     image: postgres:16-alpine
     container_name: postgresdb
     restart: always
     ports:
-      - "5432:5432"
+     - "${POSTGRES_PORT:}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -32,7 +32,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     ports:
-      - "8081:80"
+     - "${PGADMIN_PORT:}:80"
     depends_on:
       - postgresdb
     restart: always

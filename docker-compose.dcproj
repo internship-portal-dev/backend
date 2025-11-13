@@ -10,7 +10,8 @@
     <DockerServiceName>internmanager</DockerServiceName>
   </PropertyGroup>
   <ItemGroup>
-    <None Include=".env" />
+    <None Include=".env.development" />
+    <None Include=".env.production" />
     <None Include="docker-compose.yml" />
     <None Include=".dockerignore" />
   </ItemGroup>
