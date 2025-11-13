@@ -12,7 +12,7 @@ services:
     depends_on:
       - postgresdb
     environment:
-      - ${ASPNETCORE_ENVIRONMENT}
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
   postgresdb:
     image: postgres:16-alpine
     container_name: postgresdb
